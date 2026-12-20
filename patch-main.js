@@ -14,6 +14,7 @@ const stats = {
 };
 
 const TOTAL_ROUNDS = 20;
+const GAME_TIME_LIMIT = 60;
 const SCORE_BANDS = [
   [0.05, 100],
   [0.10, 90],
@@ -37,6 +38,8 @@ let target = { start: 0, width: 0 };
 let roundScores = [];
 let accuracies = [];
 let frameTime = 0;
+let remainingTime = GAME_TIME_LIMIT;
+let timerInterval = 0;
 
 const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
 
@@ -71,8 +74,38 @@ function addScoreGuide() {
   $("gameScreen").querySelector(".game-center").appendChild(guide);
 }
 
+function ensureTimerDisplay() {
+  if ($("gameTimer")) return;
+  const timer = document.createElement("div");
+  timer.id = "gameTimer";
+  timer.className = "time-limit";
+  timer.innerHTML = '<span class="time-icon">⏱</span><span class="time-copy">남은 시간</span><strong id="timeRemaining">60</strong><span class="time-unit">초</span>';
+  $("gameScreen").querySelector(".game-head").appendChild(timer);
+}
+
+function updateTimerDisplay() {
+  const value = $("timeRemaining");
+  const timer = $("gameTimer");
+  if (value) value.textContent = String(remainingTime);
+  if (timer) timer.classList.toggle("urgent", remainingTime <= 10);
+}
+
 function startGame() {
   cancelAnimationFrame(rafId);
+  clearInterval(timerInterval);
+  ensureTimerDisplay();
+  remainingTime = GAME_TIME_LIMIT;
+  updateTimerDisplay();
+  timerInterval = setInterval(() => {
+    remainingTime = Math.max(0, remainingTime - 1);
+    updateTimerDisplay();
+    if (remainingTime <= 0) {
+      clearInterval(timerInterval);
+      running = false;
+      cancelAnimationFrame(rafId);
+      finishGame();
+    }
+  }, 1000);
   round = 0;
   totalScore = 0;
   combo = 0;
@@ -95,6 +128,7 @@ function nextRound() {
   $("combo").textContent = `COMBO ×${Math.max(1, combo)}`;
   $("roundScore").textContent = "—";
   $("instruction").textContent = "흰색 바늘이 중앙선에 겹치는 순간 탭!";
+  updateTimerDisplay();
   $("gameTrack").classList.remove("perfect-hit");
   updateRoundDots();
 
@@ -186,6 +220,8 @@ function registerTap() {
 }
 
 function finishGame() {
+  clearInterval(timerInterval);
+  running = false;
   stats.plays += 1;
   const isNewBest = totalScore > stats.best;
   if (isNewBest) stats.best = totalScore;
@@ -208,7 +244,7 @@ function finishGame() {
     average >= 75 ? "대단한 타이밍 감각이에요!" :
     average >= 50 ? "좋은 도전이었어요!" : "다시 도전해 보세요!";
   $("resultMessage").textContent =
-    `20라운드 완료 · 라운드 평균 ${Math.round(average)}점 · 기본 만점 2,000점 + 콤보 보너스 최대 400점`;
+    `20라운드 도전 · 라운드 평균 ${Math.round(average)}점 · 기본 만점 2,000점 + 콤보 보너스 최대 400점`;
 }
 
 async function shareResult() {
