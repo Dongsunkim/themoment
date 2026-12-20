@@ -1,3 +1,4 @@
+import "./style-enhance.css";
 import { Share } from "@apps-in-toss/web-framework";
 
 const $ = (id) => document.getElementById(id);
