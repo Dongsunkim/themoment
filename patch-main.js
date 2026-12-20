@@ -38,7 +38,7 @@ let target = { start: 0, width: 0 };
 let roundScores = [];
 let accuracies = [];
 let frameTime = 0;
-let remainingTime = GAME_TIME_LIMIT;
+let remainingTime = ROUND_TIME_LIMIT;
 let timerInterval = 0;
 
 const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
