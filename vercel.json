@@ -1,0 +1,5 @@
+{
+  "installCommand": "unzip -o chalna-mvp-source.zip -d . && cp patch-main.js chalna-mvp/src/main.js && cp patch-style.css chalna-mvp/src/style-enhance.css && cd chalna-mvp && npm install",
+  "buildCommand": "cd chalna-mvp && npm run build",
+  "outputDirectory": "chalna-mvp/dist"
+}
