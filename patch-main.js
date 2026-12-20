@@ -67,7 +67,7 @@ function addScoreGuide() {
   const guide = document.createElement("p");
   guide.id = "scoreGuide";
   guide.className = "round-hint";
-  guide.textContent = "중심 오차 기준: 100·90·80·70·60·50·30·10·0점 | 콤보 보너스 최대 +20점";
+  guide.textContent = "움직이는 흰색 바늘이 목표 구간의 중앙선과 겹치는 순간 탭하세요. 중앙에 가까울수록 높은 점수!";
   $("gameScreen").querySelector(".game-center").appendChild(guide);
 }
 
@@ -94,7 +94,8 @@ function nextRound() {
   $("scoreNow").textContent = totalScore.toLocaleString();
   $("combo").textContent = `COMBO ×${Math.max(1, combo)}`;
   $("roundScore").textContent = "—";
-  $("instruction").textContent = "목표 구간 중앙에 가까울 때 눌러주세요";
+  $("instruction").textContent = "흰색 바늘이 중앙선에 겹치는 순간 탭!";
+  $("gameTrack").classList.remove("perfect-hit");
   updateRoundDots();
 
   // 20단계에 걸쳐 목표 폭과 속도를 조금씩만 조정합니다.
@@ -168,12 +169,13 @@ function registerTap() {
   $("scoreNow").textContent = totalScore.toLocaleString();
   $("roundScore").textContent = earned ? `+${earned.toLocaleString()}` : "0";
   $("instruction").textContent =
-    baseScore === 100 ? "PERFECT!" :
+    baseScore === 100 ? "PERFECT! 정확히 중앙을 맞혔어요!" :
     baseScore >= 80 ? "GREAT!" :
     baseScore >= 50 ? "GOOD" :
     baseScore > 0 ? "CLOSE" : "MISS";
   $("combo").textContent = `COMBO ×${Math.max(1, combo)}`;
 
+  $("gameTrack").classList.toggle("perfect-hit", baseScore === 100);
   $("hitFlash").classList.remove("show");
   $("hitFlash").offsetWidth;
   $("hitFlash").classList.add("show");
