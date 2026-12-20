@@ -204,3 +204,43 @@ h1 { font-size: clamp(2.5rem, 10vw, 4rem) !important; line-height: 1.06 !importa
   45% { transform: scale(1.08); opacity: 1; }
   100% { transform: scale(1); opacity: 1; }
 }
+
+
+/* 60-second game countdown */
+.time-limit {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 7px 11px;
+  border: 1px solid rgba(100,243,255,.35);
+  border-radius: 999px;
+  background: rgba(100,243,255,.09);
+  color: #dffcff;
+  font-size: 11px;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  box-shadow: 0 0 14px rgba(100,243,255,.08);
+}
+.time-limit strong {
+  color: var(--cyan);
+  font-size: 18px;
+  font-weight: 950;
+  min-width: 18px;
+  text-align: center;
+}
+.time-limit .time-copy, .time-limit .time-unit { color: #aebbd8; }
+.time-limit.urgent {
+  border-color: rgba(255,105,125,.75);
+  background: rgba(255,75,105,.14);
+  animation: timerWarning .8s ease-in-out infinite alternate;
+}
+.time-limit.urgent strong, .time-limit.urgent .time-icon { color: #ff7188; }
+@keyframes timerWarning {
+  from { box-shadow: 0 0 4px rgba(255,105,125,.15); }
+  to { box-shadow: 0 0 18px rgba(255,105,125,.45); }
+}
+@media (max-width: 390px) {
+  .time-limit { gap: 3px; padding: 6px 7px; font-size: 10px; }
+  .time-limit strong { font-size: 16px; }
+}
