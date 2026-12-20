@@ -146,3 +146,61 @@ h1 { font-size: clamp(2.5rem, 10vw, 4rem) !important; line-height: 1.06 !importa
   @keyframes demoSweep { from { left: 12%; } to { left: 88%; } }
   @keyframes cardFloat { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
 }
+
+
+/* Clear center marker and perfect-hit feedback */
+.target::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: -5px;
+  bottom: -5px;
+  width: 3px;
+  transform: translateX(-50%);
+  border-radius: 4px;
+  background: #fff;
+  box-shadow: 0 0 7px #fff, 0 0 14px var(--cyan), 0 0 22px var(--cyan);
+  z-index: 3;
+}
+.game-track::after {
+  content: "CENTER";
+  position: absolute;
+  left: 50%;
+  top: -22px;
+  transform: translateX(-50%);
+  color: var(--cyan);
+  font-size: 9px;
+  line-height: 1;
+  font-weight: 900;
+  letter-spacing: .16em;
+  text-shadow: 0 0 10px rgba(100,243,255,.8);
+  pointer-events: none;
+}
+.game-track.perfect-hit {
+  box-shadow: 0 0 0 2px rgba(100,243,255,.65), 0 0 30px rgba(100,243,255,.45), inset 0 0 18px rgba(100,243,255,.2) !important;
+  animation: perfectPulse .55s ease-out;
+}
+.game-track.perfect-hit .target::after {
+  width: 5px;
+  box-shadow: 0 0 12px #fff, 0 0 24px var(--cyan), 0 0 42px var(--cyan);
+}
+.instruction {
+  min-height: 1.5em;
+  text-align: center;
+}
+.game-center:has(.game-track.perfect-hit) .instruction {
+  color: var(--cyan) !important;
+  text-shadow: 0 0 18px rgba(100,243,255,.75);
+  animation: perfectText .55s ease-out;
+}
+.round-hint { text-align: center; line-height: 1.5; }
+@keyframes perfectPulse {
+  0% { transform: scale(1); }
+  45% { transform: scale(1.025); }
+  100% { transform: scale(1); }
+}
+@keyframes perfectText {
+  0% { transform: scale(.94); opacity: .65; }
+  45% { transform: scale(1.08); opacity: 1; }
+  100% { transform: scale(1); opacity: 1; }
+}
