@@ -14,7 +14,7 @@ const stats = {
 };
 
 const TOTAL_ROUNDS = 20;
-const GAME_TIME_LIMIT = 60;
+const ROUND_TIME_LIMIT = 10;
 const SCORE_BANDS = [
   [0.05, 100],
   [0.10, 90],
@@ -79,7 +79,7 @@ function ensureTimerDisplay() {
   const timer = document.createElement("div");
   timer.id = "gameTimer";
   timer.className = "time-limit";
-  timer.innerHTML = '<span class="time-icon">⏱</span><span class="time-copy">남은 시간</span><strong id="timeRemaining">60</strong><span class="time-unit">초</span>';
+  timer.innerHTML = '<span class="time-icon">⏱</span><span class="time-copy">라운드 제한</span><strong id="timeRemaining">10</strong><span class="time-unit">초</span>';
   $("gameScreen").querySelector(".game-head").appendChild(timer);
 }
 
@@ -87,25 +87,15 @@ function updateTimerDisplay() {
   const value = $("timeRemaining");
   const timer = $("gameTimer");
   if (value) value.textContent = String(remainingTime);
-  if (timer) timer.classList.toggle("urgent", remainingTime <= 10);
+  if (timer) timer.classList.toggle("urgent", remainingTime <= 3);
 }
 
 function startGame() {
   cancelAnimationFrame(rafId);
   clearInterval(timerInterval);
   ensureTimerDisplay();
-  remainingTime = GAME_TIME_LIMIT;
+  remainingTime = ROUND_TIME_LIMIT;
   updateTimerDisplay();
-  timerInterval = setInterval(() => {
-    remainingTime = Math.max(0, remainingTime - 1);
-    updateTimerDisplay();
-    if (remainingTime <= 0) {
-      clearInterval(timerInterval);
-      running = false;
-      cancelAnimationFrame(rafId);
-      finishGame();
-    }
-  }, 1000);
   round = 0;
   totalScore = 0;
   combo = 0;
@@ -144,6 +134,29 @@ function nextRound() {
   speed = 0.00045 + (round - 1) * 0.000035;
   frameTime = 0;
   running = true;
+  clearInterval(timerInterval);
+  remainingTime = ROUND_TIME_LIMIT;
+  updateTimerDisplay();
+  timerInterval = setInterval(() => {
+    remainingTime = Math.max(0, remainingTime - 1);
+    updateTimerDisplay();
+    if (remainingTime <= 0) {
+      clearInterval(timerInterval);
+      running = false;
+      cancelAnimationFrame(rafId);
+      combo = 0;
+      totalScore += 0;
+      roundScores.push(0);
+      accuracies.push(0);
+      $("scoreNow").textContent = totalScore.toLocaleString();
+      $("roundScore").textContent = "0";
+      $("combo").textContent = "COMBO ×1";
+      $("instruction").textContent = "시간 초과! 이번 라운드는 0점";
+      $("tapBtn").textContent = round === TOTAL_ROUNDS ? "최종 결과 보기" : "다음 라운드";
+      $("tapBtn").disabled = false;
+      $("tapBtn").style.opacity = "1";
+    }
+  }, 1000);
 
   $("tapBtn").disabled = false;
   $("tapBtn").textContent = "지금 탭!";
@@ -180,6 +193,7 @@ function calculateBaseScore(normalizedError) {
 function registerTap() {
   if (!running) return;
   running = false;
+  clearInterval(timerInterval);
   cancelAnimationFrame(rafId);
 
   $("tapBtn").disabled = true;
